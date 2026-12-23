@@ -1,0 +1,14 @@
+node_modules
+dist
+.venv
+.firebase
+*.log
+*.tsbuildinfo
+.DS_Store
+.env.local
+
+# Pastas locais de mídia bruta / automação (não versionar no repo web)
+assets/
+models/
+ref/
+gemini-motion/
