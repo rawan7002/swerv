@@ -3,7 +3,7 @@ import { STORE_CONFIG } from '../config/store';
 
 export function StoreFooter() {
   return (
-    <footer className="border-t border-[#1E1E24] bg-[#050507]">
+    <footer className="border-t border-[#1E1E24] bg-black/45 backdrop-blur-[2px]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div className="md:col-span-5">

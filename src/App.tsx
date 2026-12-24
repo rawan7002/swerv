@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw, ShoppingBag } from 'lucide-react';
 import { BagDrawer } from './components/BagDrawer';
-import { FilterBar } from './components/FilterBar';
+import { FilterBar, type SortOption } from './components/FilterBar';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
+import { ShowroomBackdrop } from './components/ShowroomBackdrop';
 import { StoreFooter } from './components/StoreFooter';
 import { normalizeText, PRODUCTS } from './data/products';
 import type { BagItem, Product, ProductCategory } from './types/catalog';
@@ -35,6 +36,7 @@ export function App() {
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'todos'>('todos');
   const [selectedBrand, setSelectedBrand] = useState('todas');
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [bagItems, setBagItems] = useState<BagItem[]>(loadInitialBag);
@@ -188,7 +190,7 @@ export function App() {
 
   const filteredProducts = useMemo(() => {
     const q = normalizeText(searchQuery);
-    return PRODUCTS.filter((product) => {
+    const list = PRODUCTS.filter((product) => {
       if (selectedCategory !== 'todos' && product.category !== selectedCategory) {
         return false;
       }
@@ -206,7 +208,17 @@ export function App() {
       }
       return true;
     });
-  }, [searchQuery, selectedCategory, selectedBrand, selectedSize]);
+
+    if (sortBy === 'price-asc') {
+      return [...list].sort(
+        (a, b) => (a.cashPrice ?? Infinity) - (b.cashPrice ?? Infinity),
+      );
+    }
+    if (sortBy === 'price-desc') {
+      return [...list].sort((a, b) => (b.cashPrice ?? -1) - (a.cashPrice ?? -1));
+    }
+    return list;
+  }, [searchQuery, selectedCategory, selectedBrand, selectedSize, sortBy]);
 
   const hasActiveFilters =
     selectedCategory !== 'todos' ||
@@ -264,15 +276,18 @@ export function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-[#F7F7F8]">
-      <Header
-        searchQuery={searchQuery}
-        onSearchChange={handleSearchChange}
-        isSearchOpen={isSearchOpen}
-        onToggleSearch={() => setIsSearchOpen((prev) => !prev)}
-        bagCount={bagCount}
-        onOpenBag={() => setIsBagOpen(true)}
-      />
+    <div className="relative flex min-h-screen flex-col bg-black text-[#F7F7F8]">
+      <ShowroomBackdrop />
+
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <Header
+          searchQuery={searchQuery}
+          onSearchChange={handleSearchChange}
+          isSearchOpen={isSearchOpen}
+          onToggleSearch={() => setIsSearchOpen((prev) => !prev)}
+          bagCount={bagCount}
+          onOpenBag={() => setIsBagOpen(true)}
+        />
 
       <main className="flex-1">
         <Hero
@@ -290,6 +305,8 @@ export function App() {
           onBrandChange={handleBrandChange}
           selectedSize={selectedSize}
           onSizeChange={handleSizeChange}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
           searchQuery={searchQuery}
           onClearSearch={() => setSearchQuery('')}
           totalFiltered={filteredProducts.length}
@@ -349,6 +366,7 @@ export function App() {
       </main>
 
       <StoreFooter />
+      </div>
 
       <ProductModal
         product={activeProduct}

@@ -15,6 +15,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_7361.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 299.9,
+    cardPrice: 329.9,
     featured: true,
     badge: 'Destaque',
     description:
@@ -29,6 +31,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_7368.webp', '/products/IMG_7369.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 299.9,
+    cardPrice: 329.9,
     featured: true,
     badge: 'Edição Especial',
     description:
@@ -43,6 +47,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_7219.webp'],
     sizes: [38, 39, 40, 41, 42, 43],
+    cashPrice: 199.9,
+    cardPrice: 229,
     featured: true,
     badge: 'Novidade',
     description:
@@ -57,6 +63,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_6746.webp'],
     sizes: [38, 39, 40, 41, 42, 43],
+    cashPrice: 219.9,
+    cardPrice: 239.9,
     featured: true,
     badge: 'Clássico',
     description:
@@ -71,6 +79,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_7363.webp'],
     sizes: DEFAULT_SIZES,
+    cashPrice: 199.9,
+    cardPrice: 239.9,
     badge: 'Essencial',
     description:
       'Ícone absoluto do streetwear em branco total. Construção estruturada com biqueira perfurada e entressola Air de alto conforto.',
@@ -84,6 +94,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_7365.webp', '/products/IMG_7366.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 239.9,
+    cardPrice: 269.9,
     description:
       'Visual clean todo branco com contraste cirúrgico do logo Air Jordan Wings bordado em preto no calcanhar.',
     material: 'Couro liso e solado cupsole branco',
@@ -96,6 +108,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_7364.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 199.9,
+    cardPrice: 239.9,
     description:
       'Combinação clássica de branco e azul-marinho profundo com entressola levemente envelhecida em tom off-white.',
     material: 'Couro liso com biqueira perfurada',
@@ -108,6 +122,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_7367.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 199.9,
+    cardPrice: 239.9,
     description:
       'Paleta terrosa sofisticada combinando marrom escuro, base branca, Swoosh preto e entressola off-white.',
     material: 'Couro estruturado e solado emborrachado escuro',
@@ -120,6 +136,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_6749.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 264.99,
+    cardPrice: 294.9,
     description:
       'Releitura cheia de personalidade do Air Force 1 com sobreposições em camurça verde-petróleo, base creme e Swoosh preto.',
     material: 'Camurça e couro com entressola off-white',
@@ -132,6 +150,8 @@ export const PRODUCTS: Product[] = [
     category: 'esportivo',
     images: ['/products/IMG_6738.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 259.9,
+    cardPrice: 289.9,
     description:
       'Estética tech-runner com cabedal respirável em mesh preto, painéis em camurça escura e listras laterais com contorno prateado.',
     material: 'Mesh técnico, camurça e solado amortecido',
@@ -144,6 +164,8 @@ export const PRODUCTS: Product[] = [
     category: 'esportivo',
     images: ['/products/IMG_6739.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 239.9,
+    cardPrice: 259.9,
     description:
       'Tênis esportivo de alta leveza com entressola responsiva, mesh respirável e combinação marcante em off-white, azul claro e vinho.',
     material: 'Mesh técnico leve e entressola esportiva de alto perfil',
@@ -156,6 +178,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_7370.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 239.9,
+    cardPrice: 269.9,
     description:
       'Casual urbano de alto contraste em couro preto com monograma AX aplicado em branco na lateral e detalhe traseiro coordenado.',
     material: 'Couro liso e solado emborrachado preto',
@@ -168,6 +192,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_7371.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 239.9,
+    cardPrice: 269.9,
     description:
       'Versão clean em couro branco com o monograma AX em preto na lateral e calcanhar contrastante.',
     material: 'Couro liso e solado emborrachado branco',
@@ -180,6 +206,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_7362.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 229.9,
+    cardPrice: 259.9,
     description:
       'Calce fácil estilo meia em malha knit respirável com elástico frontal, etiqueta A|X e solado leve para uso prolongado.',
     material: 'Malha knit respirável e solado leve em EVA',
@@ -192,6 +220,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_7358.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 249.9,
+    cardPrice: 269.9,
     description:
       'Solado robusto off-white combinado com cabedal preto, assinatura Tommy Hilfiger e a clássica faixa tricolor lateral.',
     material: 'Couro liso e solado caixa emborrachado',
@@ -204,6 +234,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_7217.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 229.9,
+    cardPrice: 249.9,
     description:
       'Visual smart-casual que une a elegância dos recortes brogue em camurça cinza ao conforto de um solado casual off-white.',
     material: 'Camurça com perfurações brogue e solado leve',
@@ -216,6 +248,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_7359.webp'],
     sizes: [40, 41, 42],
+    cashPrice: 299.9,
+    cardPrice: 329.9,
     description:
       'Tênis casual limpo da linha Aéropostale em branco com aplicação marcante da letra A em preto e recorte traseiro contrastante.',
     material: 'Sintético liso estruturado e solado emborrachado',
@@ -228,6 +262,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_6740.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 319.9,
+    cardPrice: 349.9,
     description:
       'Silhueta retrô runner da Reserva com recortes em camurça cinza e marinho, letra R lateral, detalhe vermelho no calcanhar e pica-pau na entressola.',
     material: 'Camurça, couro e solado tratorado bicolor',
@@ -240,6 +276,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_6741.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 319.9,
+    cardPrice: 349.9,
     description:
       'Paleta neutra versátil com sobreposições em camurça cinza claro, R escuro na lateral e solado leve com boa tração.',
     material: 'Camurça, sintético e solado tratorado',
@@ -252,6 +290,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_6748.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 294.9,
+    cardPrice: 329.9,
     description:
       'Design discreto todo preto combinando mesh e camurça com assinatura RSV na língua e logo R discreto na lateral.',
     material: 'Camurça e mesh respirável com solado preto',
@@ -264,6 +304,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_7357.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 259.9,
+    cardPrice: 279.9,
     description:
       'Cabedal preto em camurça com biqueira perfurada, R pespontado em tom sobre tom e solado reto off-white com pica-pau em relevo.',
     material: 'Camurça, couro perfurado e solado cupsole off-white',
@@ -276,6 +318,8 @@ export const PRODUCTS: Product[] = [
     category: 'casual',
     images: ['/products/IMG_7214.webp', '/products/IMG_7215.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 269.9,
+    cardPrice: 289.9,
     description:
       'Modelo híbrido calce fácil estilo loafer em camurça marrom com costura mocassim, pica-pau discreto no calcanhar e sola casual off-white.',
     material: 'Camurça macia e solado cupsole off-white com base gum',
@@ -289,6 +333,8 @@ export const PRODUCTS: Product[] = [
     category: 'street',
     images: ['/products/IMG_7360.webp'],
     sizes: [39, 40, 41, 42, 43],
+    cashPrice: 299.9,
+    cardPrice: 329.9,
     description:
       'Tênis minimalista em camurça preta sem logos aparentes, com entressola off-white e base gum para combinar com qualquer produção.',
     material: 'Camurça preta e solado cupsole com base gum',

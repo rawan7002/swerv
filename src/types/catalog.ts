@@ -8,8 +8,10 @@ export interface Product {
   category: ProductCategory;
   images: string[];
   sizes: number[];
-  /** Defina um valor numérico (ex: 349.9) para exibir preço fixo. Deixe undefined para "Sob consulta". */
-  price?: number;
+  /** Valor à vista (Pix ou dinheiro). Deixe undefined para "Sob consulta". */
+  cashPrice?: number;
+  /** Valor no cartão. Deixe undefined se igual ou sob consulta. */
+  cardPrice?: number;
   featured?: boolean;
   badge?: string;
   description: string;
@@ -23,3 +25,4 @@ export interface BagItem {
 }
 
 export type DeliveryMethod = 'retirada' | 'entrega';
+export type PaymentMethod = 'avista' | 'cartao';

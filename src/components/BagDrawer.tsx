@@ -10,11 +10,13 @@ import {
   X,
 } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
-import type { BagItem, DeliveryMethod } from '../types/catalog';
+import type { BagItem, DeliveryMethod, PaymentMethod } from '../types/catalog';
 import {
   buildBagSummaryText,
   buildBagWhatsAppUrl,
+  formatInstallment,
   formatPrice,
+  getUnitPrice,
 } from '../utils/format';
 
 interface BagDrawerProps {
@@ -35,6 +37,7 @@ export function BagDrawer({
   onClearBag,
 }: BagDrawerProps) {
   const [delivery, setDelivery] = useState<DeliveryMethod>('retirada');
+  const [payment, setPayment] = useState<PaymentMethod>('avista');
   const [customerName, setCustomerName] = useState('');
   const [notes, setNotes] = useState('');
   const [copied, setCopied] = useState(false);
@@ -56,13 +59,26 @@ export function BagDrawer({
 
   const totalPairs = items.reduce((sum, item) => sum + item.quantity, 0);
   const pricedSubtotal = items.reduce(
-    (sum, item) => sum + (item.product.price ?? 0) * item.quantity,
+    (sum, item) => sum + (getUnitPrice(item.product, payment) ?? 0) * item.quantity,
     0,
   );
-  const hasUnpriced = items.some((item) => typeof item.product.price !== 'number');
+  const altPayment: PaymentMethod = payment === 'avista' ? 'cartao' : 'avista';
+  const altSubtotal = items.reduce(
+    (sum, item) => sum + (getUnitPrice(item.product, altPayment) ?? 0) * item.quantity,
+    0,
+  );
+  const hasUnpriced = items.some(
+    (item) => typeof getUnitPrice(item.product, payment) !== 'number',
+  );
 
   const handleCopySummary = async () => {
-    const summary = buildBagSummaryText(items, delivery, customerName, notes);
+    const summary = buildBagSummaryText(
+      items,
+      delivery,
+      payment,
+      customerName,
+      notes,
+    );
     try {
       await navigator.clipboard.writeText(summary);
       setCopied(true);
@@ -72,7 +88,13 @@ export function BagDrawer({
     }
   };
 
-  const whatsappUrl = buildBagWhatsAppUrl(items, delivery, customerName, notes);
+  const whatsappUrl = buildBagWhatsAppUrl(
+    items,
+    delivery,
+    payment,
+    customerName,
+    notes,
+  );
 
   return (
     <div
@@ -137,78 +159,126 @@ export function BagDrawer({
         ) : (
           <>
             <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
-              {items.map((item) => (
-                <div
-                  key={`${item.product.id}-${item.size}`}
-                  className="flex gap-3.5 rounded-xl border border-[#1E1E24] bg-[#111115] p-3"
-                >
-                  <img
-                    src={item.product.images[0]}
-                    alt={`${item.product.brand} ${item.product.name}`}
-                    className="h-20 w-16 shrink-0 rounded-lg object-cover"
-                  />
+              {items.map((item) => {
+                const unitPrice = getUnitPrice(item.product, payment);
+                return (
+                  <div
+                    key={`${item.product.id}-${item.size}`}
+                    className="flex gap-3.5 rounded-xl border border-[#1E1E24] bg-[#111115] p-3"
+                  >
+                    <img
+                      src={item.product.images[0]}
+                      alt={`${item.product.brand} ${item.product.name}`}
+                      className="h-20 w-16 shrink-0 rounded-lg object-cover"
+                    />
 
-                  <div className="flex min-w-0 flex-1 flex-col justify-between">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-[#8E8E9A]">
-                          {item.product.brand}
-                        </p>
-                        <h3 className="truncate text-sm font-bold text-white">
-                          {item.product.name}
-                        </h3>
-                        <p className="mt-0.5 text-xs text-[#9C9CA8]">
-                          Tam <span className="font-semibold text-white">{item.size}</span>
-                        </p>
+                    <div className="flex min-w-0 flex-1 flex-col justify-between">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-medium text-[#8E8E9A]">
+                            {item.product.brand}
+                          </p>
+                          <h3 className="truncate text-sm font-bold text-white">
+                            {item.product.name}
+                          </h3>
+                          <p className="mt-0.5 text-xs text-[#9C9CA8]">
+                            Tam <span className="font-semibold text-white">{item.size}</span>
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => onRemoveItem(item.product.id, item.size)}
+                          aria-label={`Remover ${item.product.name} tamanho ${item.size}`}
+                          className="rounded-md p-1 text-[#7D7D8A] transition-colors hover:text-white"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onRemoveItem(item.product.id, item.size)}
-                        aria-label={`Remover ${item.product.name} tamanho ${item.size}`}
-                        className="rounded-md p-1 text-[#7D7D8A] transition-colors hover:text-white"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold tabular-nums text-[#E5E5EB]">
-                        {formatPrice(
-                          typeof item.product.price === 'number'
-                            ? item.product.price * item.quantity
-                            : undefined,
-                        )}
-                      </span>
-
-                      <div className="inline-flex items-center rounded-full border border-[#282832] bg-[#0B0B0E]">
-                        <button
-                          type="button"
-                          onClick={() => onUpdateQty(item.product.id, item.size, -1)}
-                          aria-label="Diminuir quantidade"
-                          className="flex h-7 w-7 items-center justify-center text-[#C8C8D2] hover:text-white"
-                        >
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="min-w-[24px] text-center text-xs font-semibold tabular-nums text-white">
-                          {item.quantity}
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold tabular-nums text-[#E5E5EB]">
+                          {formatPrice(
+                            typeof unitPrice === 'number'
+                              ? unitPrice * item.quantity
+                              : undefined,
+                          )}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => onUpdateQty(item.product.id, item.size, 1)}
-                          aria-label="Aumentar quantidade"
-                          className="flex h-7 w-7 items-center justify-center text-[#C8C8D2] hover:text-white"
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
+
+                        <div className="inline-flex items-center rounded-full border border-[#282832] bg-[#0B0B0E]">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQty(item.product.id, item.size, -1)}
+                            aria-label="Diminuir quantidade"
+                            className="flex h-7 w-7 items-center justify-center text-[#C8C8D2] hover:text-white"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="min-w-[24px] text-center text-xs font-semibold tabular-nums text-white">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQty(item.product.id, item.size, 1)}
+                            aria-label="Aumentar quantidade"
+                            className="flex h-7 w-7 items-center justify-center text-[#C8C8D2] hover:text-white"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
-              {/* Delivery & Customer Details */}
+              {/* Payment, Delivery & Customer Details */}
               <div className="space-y-3 border-t border-[#1E1E24] pt-4">
+                <div>
+                  <span className="block text-xs font-semibold text-[#C8C8D2]">
+                    Forma de pagamento
+                  </span>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPayment('avista')}
+                      className={`rounded-lg border px-3 py-2.5 text-left text-xs transition-colors ${
+                        payment === 'avista'
+                          ? 'border-white bg-white text-black'
+                          : 'border-[#25252E] bg-[#121216] text-[#C8C8D2] hover:border-[#4A4A56]'
+                      }`}
+                    >
+                      <span className="block font-bold">À vista</span>
+                      <span
+                        className={`mt-0.5 block text-[11px] ${
+                          payment === 'avista' ? 'text-black/70' : 'text-[#8C8C98]'
+                        }`}
+                      >
+                        Pix ou dinheiro
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPayment('cartao')}
+                      className={`rounded-lg border px-3 py-2.5 text-left text-xs transition-colors ${
+                        payment === 'cartao'
+                          ? 'border-white bg-white text-black'
+                          : 'border-[#25252E] bg-[#121216] text-[#C8C8D2] hover:border-[#4A4A56]'
+                      }`}
+                    >
+                      <span className="block font-bold">Cartão</span>
+                      <span
+                        className={`mt-0.5 block text-[11px] ${
+                          payment === 'cartao' ? 'text-black/70' : 'text-[#8C8C98]'
+                        }`}
+                      >
+                        Em até {STORE_CONFIG.maxInstallments}x
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
                 <div>
                   <span className="block text-xs font-semibold text-[#C8C8D2]">
                     Como prefere receber?
@@ -292,15 +362,40 @@ export function BagDrawer({
 
             {/* Footer Checkout */}
             <div className="border-t border-[#1E1E24] bg-[#08080A] px-5 py-4">
-              <div className="mb-3 flex items-center justify-between text-sm">
-                <span className="text-[#9E9EAB]">Resumo ({totalPairs} {totalPairs === 1 ? 'par' : 'pares'})</span>
-                <span className="font-bold tabular-nums text-white">
-                  {pricedSubtotal > 0
-                    ? hasUnpriced
-                      ? `${formatPrice(pricedSubtotal)} + sob consulta`
-                      : formatPrice(pricedSubtotal)
-                    : 'Confirmar valor no WhatsApp'}
-                </span>
+              <div className="mb-3 space-y-1">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#9E9EAB]">
+                    {payment === 'avista' ? 'Total à vista' : 'Total no cartão'} ({totalPairs}{' '}
+                    {totalPairs === 1 ? 'par' : 'pares'})
+                  </span>
+                  <span className="font-bold tabular-nums text-white">
+                    {pricedSubtotal > 0
+                      ? hasUnpriced
+                        ? `${formatPrice(pricedSubtotal)} + sob consulta`
+                        : formatPrice(pricedSubtotal)
+                      : 'Confirmar no WhatsApp'}
+                  </span>
+                </div>
+
+                {pricedSubtotal > 0 && payment === 'cartao' && (
+                  <div className="flex items-center justify-between text-xs text-[#B6B6C2]">
+                    <span>Parcelamento no cartão</span>
+                    <span className="font-semibold tabular-nums text-white">
+                      em até {formatInstallment(pricedSubtotal)}
+                    </span>
+                  </div>
+                )}
+
+                {pricedSubtotal > 0 && altSubtotal > 0 && altSubtotal !== pricedSubtotal && (
+                  <div className="flex items-center justify-between text-[11px] text-[#7E7E8A]">
+                    <span>
+                      {altPayment === 'cartao'
+                        ? `Ou no cartão (até ${formatInstallment(altSubtotal)})`
+                        : 'Ou à vista (Pix / dinheiro)'}
+                    </span>
+                    <span className="tabular-nums">{formatPrice(altSubtotal)}</span>
+                  </div>
+                )}
               </div>
 
               <a

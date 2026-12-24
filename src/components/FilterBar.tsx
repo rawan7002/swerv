@@ -2,6 +2,8 @@ import { RotateCcw, X } from 'lucide-react';
 import { ALL_BRANDS, ALL_SIZES, BRAND_COUNTS } from '../data/products';
 import type { ProductCategory } from '../types/catalog';
 
+export type SortOption = 'featured' | 'price-asc' | 'price-desc';
+
 interface FilterBarProps {
   selectedCategory: ProductCategory | 'todos';
   onCategoryChange: (cat: ProductCategory | 'todos') => void;
@@ -9,6 +11,8 @@ interface FilterBarProps {
   onBrandChange: (brand: string) => void;
   selectedSize: number | null;
   onSizeChange: (size: number | null) => void;
+  sortBy: SortOption;
+  onSortChange: (sort: SortOption) => void;
   searchQuery: string;
   onClearSearch: () => void;
   totalFiltered: number;
@@ -36,6 +40,8 @@ export function FilterBar({
   onBrandChange,
   selectedSize,
   onSizeChange,
+  sortBy,
+  onSortChange,
   searchQuery,
   onClearSearch,
   totalFiltered,
@@ -71,26 +77,41 @@ export function FilterBar({
             })}
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <span className="mr-1 hidden text-xs text-[#7D7D89] sm:inline">Tam:</span>
-            {ALL_SIZES.map((size) => {
-              const active = selectedSize === size;
-              return (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => onSizeChange(active ? null : size)}
-                  aria-pressed={active}
-                  className={`h-8 min-w-[34px] shrink-0 rounded-md px-2 text-xs font-semibold tabular-nums transition-colors ${
-                    active
-                      ? 'bg-white text-black'
-                      : 'border border-[#24242B] bg-[#0D0D10] text-[#A8A8B4] hover:border-[#4A4A56] hover:text-white'
-                  }`}
-                >
-                  {size}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              <span className="mr-1 hidden text-xs text-[#7D7D89] sm:inline">Tam:</span>
+              {ALL_SIZES.map((size) => {
+                const active = selectedSize === size;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => onSizeChange(active ? null : size)}
+                    aria-pressed={active}
+                    className={`h-8 min-w-[34px] shrink-0 rounded-md px-2 text-xs font-semibold tabular-nums transition-colors ${
+                      active
+                        ? 'bg-white text-black'
+                        : 'border border-[#24242B] bg-[#0D0D10] text-[#A8A8B4] hover:border-[#4A4A56] hover:text-white'
+                    }`}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
+            </div>
+
+            <select
+              id="catalog-sort"
+              name="catalog-sort"
+              aria-label="Ordenar catálogo"
+              value={sortBy}
+              onChange={(e) => onSortChange(e.target.value as SortOption)}
+              className="h-8 rounded-md border border-[#24242B] bg-[#0D0D10] px-2.5 text-xs font-medium text-[#D6D6DF] transition-colors hover:border-[#4A4A56] focus:border-white/50 focus:outline-none"
+            >
+              <option value="featured">Destaques</option>
+              <option value="price-asc">Menor preço</option>
+              <option value="price-desc">Maior preço</option>
+            </select>
           </div>
         </div>
 

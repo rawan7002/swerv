@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Check, MessageCircle, ShoppingBag, X } from 'lucide-react';
 import type { Product } from '../types/catalog';
-import { buildSingleProductWhatsAppUrl, formatPrice } from '../utils/format';
+import {
+  buildSingleProductWhatsAppUrl,
+  formatInstallment,
+  formatPrice,
+} from '../utils/format';
 
 interface ProductModalProps {
   product: Product | null;
@@ -134,14 +138,41 @@ export function ProductModal({
 
             <p className="mt-1 text-sm text-[#A5A5B1]">{product.colorway}</p>
 
-            <div className="mt-4 flex items-baseline gap-2 border-y border-[#1E1E24] py-3.5">
-              <span className="text-xl font-bold tabular-nums text-white">
-                {formatPrice(product.price)}
-              </span>
-              {typeof product.price !== 'number' && (
-                <span className="text-xs text-[#8A8A96]">
-                  — confirme valor e disponibilidade no WhatsApp
-                </span>
+            <div className="mt-4 border-y border-[#1E1E24] py-3.5">
+              {typeof product.cashPrice === 'number' ? (
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-2xl font-extrabold tabular-nums text-white">
+                      {formatPrice(product.cashPrice)}
+                    </span>
+                    <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      à vista (Pix / dinheiro)
+                    </span>
+                  </div>
+                  {typeof product.cardPrice === 'number' && (
+                    <p className="text-xs tabular-nums text-[#9A9AA6]">
+                      ou{' '}
+                      <span className="font-semibold text-[#E2E2EA]">
+                        {formatPrice(product.cardPrice)}
+                      </span>{' '}
+                      no cartão em até{' '}
+                      <span className="font-semibold text-[#E2E2EA]">
+                        {formatInstallment(product.cardPrice)}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xl font-bold tabular-nums text-white">
+                    {formatPrice(product.cardPrice)}
+                  </span>
+                  {typeof product.cardPrice !== 'number' && (
+                    <span className="text-xs text-[#8A8A96]">
+                      — confirme valor e disponibilidade no WhatsApp
+                    </span>
+                  )}
+                </div>
               )}
             </div>
 

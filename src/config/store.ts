@@ -10,5 +10,6 @@ export const STORE_CONFIG = {
   cityState: 'Tobias Barreto / SE',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Travessa+Jos%C3%A9+Alves+de+Souza+Tobias+Barreto+SE',
-  paymentNote: 'Pix, cartão e dinheiro na loja',
+  maxInstallments: 10,
+  paymentNote: 'Pix, dinheiro ou cartão em até 10x',
 } as const;

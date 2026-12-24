@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
 import type { Product } from '../types/catalog';
-import { formatPrice } from '../utils/format';
+import { formatInstallment, formatPrice } from '../utils/format';
 import { SwervLogo3D } from './SwervLogo3D';
 
 interface HeroProps {
@@ -14,15 +14,11 @@ export function Hero({ featuredProducts, onSelectProduct, totalCount }: HeroProp
   return (
     <section
       id="topo"
-      className="relative overflow-hidden border-b border-[#1D1D22] bg-black"
+      className="relative overflow-hidden border-b border-[#1D1D22] bg-transparent"
     >
-      {/* Subtle architectural hexagonal pattern echoing the store ceiling LEDs */}
+      {/* Subtle vertical fade blending hero seamlessly over the animated hex LED backdrop */}
       <div
-        className="hex-ceiling-pattern pointer-events-none absolute inset-0 opacity-85"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-black/45 to-black"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-black/30 to-black/75"
         aria-hidden="true"
       />
 
@@ -160,9 +156,16 @@ export function Hero({ featuredProducts, onSelectProduct, totalCount }: HeroProp
                     >
                       {item.name}
                     </span>
-                    <span className="mt-1 block text-[11px] font-semibold tabular-nums text-[#C8C8D2]">
-                      {formatPrice(item.price)}
+                    <span className="mt-1 block text-xs font-bold tabular-nums text-white">
+                      {typeof item.cashPrice === 'number'
+                        ? `${formatPrice(item.cashPrice)} à vista`
+                        : formatPrice(item.cardPrice)}
                     </span>
+                    {typeof item.cardPrice === 'number' && (
+                      <span className="block text-[10px] tabular-nums text-[#8B8B98]">
+                        até {formatInstallment(item.cardPrice)}
+                      </span>
+                    )}
                   </div>
                 </button>
               ))}

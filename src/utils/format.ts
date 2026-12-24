@@ -1,5 +1,10 @@
 import { STORE_CONFIG } from '../config/store';
-import type { BagItem, DeliveryMethod, Product } from '../types/catalog';
+import type {
+  BagItem,
+  DeliveryMethod,
+  PaymentMethod,
+  Product,
+} from '../types/catalog';
 
 const brlFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -11,16 +16,49 @@ export function formatPrice(price?: number): string {
   return brlFormatter.format(price);
 }
 
-export function buildSingleProductWhatsAppUrl(product: Product, size?: number): string {
+export function formatInstallment(
+  cardPrice?: number,
+  installments = STORE_CONFIG.maxInstallments,
+): string | null {
+  if (typeof cardPrice !== 'number' || installments <= 0) return null;
+  return `${installments}x de ${brlFormatter.format(cardPrice / installments)}`;
+}
+
+export function getUnitPrice(
+  product: Product,
+  payment: PaymentMethod = 'avista',
+): number | undefined {
+  if (payment === 'cartao') {
+    return product.cardPrice ?? product.cashPrice;
+  }
+  return product.cashPrice ?? product.cardPrice;
+}
+
+export function buildSingleProductWhatsAppUrl(
+  product: Product,
+  size?: number,
+): string {
+  const priceLines: string[] = [];
+  if (typeof product.cashPrice === 'number') {
+    priceLines.push(`• À vista (Pix/Dinheiro): ${formatPrice(product.cashPrice)}`);
+  }
+  if (typeof product.cardPrice === 'number') {
+    const inst = formatInstallment(product.cardPrice);
+    priceLines.push(
+      `• Cartão: ${formatPrice(product.cardPrice)}${inst ? ` (até ${inst})` : ''}`,
+    );
+  }
+  if (priceLines.length === 0) {
+    priceLines.push(`• Gostaria de saber disponibilidade e valor.`);
+  }
+
   const lines = [
     `Olá, SWERV! Vi este modelo no catálogo online:`,
     ``,
     `• *${product.brand} ${product.name}*`,
     `• Cor: ${product.colorway}`,
     size ? `• Numeração: ${size}` : `• Numeração: a confirmar`,
-    typeof product.price === 'number'
-      ? `• Valor: ${formatPrice(product.price)}`
-      : `• Gostaria de saber disponibilidade e valor.`,
+    ...priceLines,
   ];
 
   const text = encodeURIComponent(lines.join('\n'));
@@ -30,37 +68,60 @@ export function buildSingleProductWhatsAppUrl(product: Product, size?: number): 
 export function buildBagSummaryText(
   items: BagItem[],
   delivery: DeliveryMethod,
+  payment: PaymentMethod,
   customerName: string,
   notes: string,
 ): string {
-  const totalPriced = items.reduce(
-    (sum, item) => sum + (item.product.price ?? 0) * item.quantity,
+  const totalCash = items.reduce(
+    (sum, item) => sum + (getUnitPrice(item.product, 'avista') ?? 0) * item.quantity,
     0,
   );
-  const hasUnpriced = items.some((item) => typeof item.product.price !== 'number');
+  const totalCard = items.reduce(
+    (sum, item) => sum + (getUnitPrice(item.product, 'cartao') ?? 0) * item.quantity,
+    0,
+  );
+  const hasUnpriced = items.some(
+    (item) => typeof getUnitPrice(item.product, payment) !== 'number',
+  );
 
   const lines: string[] = [
     `Olá, SWERV! Montei minha sacola no catálogo online:`,
     ``,
     ...items.map((item, idx) => {
+      const unit = getUnitPrice(item.product, payment);
       const pricePart =
-        typeof item.product.price === 'number'
-          ? ` — ${formatPrice(item.product.price * item.quantity)}`
+        typeof unit === 'number'
+          ? ` — ${formatPrice(unit * item.quantity)}`
           : ` — sob consulta`;
       return `${idx + 1}. *${item.product.brand} ${item.product.name}* (${item.product.colorway})\n   Tam: ${item.size} | Qtd: ${item.quantity}${pricePart}`;
     }),
     ``,
+    `Pagamento escolhido: ${
+      payment === 'avista'
+        ? 'À vista (Pix / Dinheiro)'
+        : `Cartão (até ${STORE_CONFIG.maxInstallments}x)`
+    }`,
     delivery === 'retirada'
       ? `Modalidade: Retirar na loja (${STORE_CONFIG.address}, ${STORE_CONFIG.cityState})`
       : `Modalidade: Entrega (combinar endereço e taxa)`,
   ];
 
-  if (totalPriced > 0) {
-    lines.push(
-      hasUnpriced
-        ? `Subtotal parcial (itens com valor): ${formatPrice(totalPriced)} + itens sob consulta`
-        : `Total estimado: ${formatPrice(totalPriced)}`,
-    );
+  const selectedTotal = payment === 'avista' ? totalCash : totalCard;
+  if (selectedTotal > 0) {
+    if (payment === 'cartao') {
+      const inst = formatInstallment(selectedTotal);
+      lines.push(
+        hasUnpriced
+          ? `Total no cartão (itens com valor): ${formatPrice(selectedTotal)} + itens sob consulta`
+          : `Total no cartão: ${formatPrice(selectedTotal)}${inst ? ` (em até ${inst})` : ''}`,
+      );
+    } else {
+      lines.push(
+        hasUnpriced
+          ? `Total à vista (itens com valor): ${formatPrice(selectedTotal)} + itens sob consulta`
+          : `Total à vista: ${formatPrice(selectedTotal)}`,
+      );
+    }
   }
 
   if (customerName.trim()) {
@@ -76,9 +137,12 @@ export function buildBagSummaryText(
 export function buildBagWhatsAppUrl(
   items: BagItem[],
   delivery: DeliveryMethod,
+  payment: PaymentMethod,
   customerName: string,
   notes: string,
 ): string {
-  const text = encodeURIComponent(buildBagSummaryText(items, delivery, customerName, notes));
+  const text = encodeURIComponent(
+    buildBagSummaryText(items, delivery, payment, customerName, notes),
+  );
   return `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${text}`;
 }
