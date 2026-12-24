@@ -2,8 +2,8 @@ export const STORE_CONFIG = {
   name: 'SWERV',
   slogan: 'Não é pra qualquer um, é para você.',
   subtitle: 'Loja especializada em calçados masculinos — do casual ao street.',
-  /** Substitua pelo WhatsApp oficial da loja no formato 55799XXXXXXXX (somente dígitos) */
-  whatsappNumber: '5579999999999',
+  whatsappNumber: '5579999247709',
+  whatsappDisplay: '(79) 99924-7709',
   instagramHandle: '@swerv.oficial',
   instagramUrl: 'https://www.instagram.com/swerv.oficial/',
   address: 'Travessa José Alves de Souza',

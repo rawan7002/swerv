@@ -1,4 +1,4 @@
-import { ArrowUpRight, Instagram, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Instagram, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
 
 export function StoreFooter() {
@@ -47,16 +47,27 @@ export function StoreFooter() {
           </div>
 
           <div className="md:col-span-3">
-            <h3 className="text-sm font-semibold text-white">Acompanhe</h3>
-            <a
-              href={STORE_CONFIG.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-[#26262F] bg-[#0E0E12] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-white/50"
-            >
-              <Instagram className="h-4 w-4" />
-              <span>{STORE_CONFIG.instagramHandle}</span>
-            </a>
+            <h3 className="text-sm font-semibold text-white">Contato e redes</h3>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <a
+                href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#E4E4E8]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>{STORE_CONFIG.whatsappDisplay}</span>
+              </a>
+              <a
+                href={STORE_CONFIG.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[#26262F] bg-[#0E0E12] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-white/50"
+              >
+                <Instagram className="h-4 w-4" />
+                <span>{STORE_CONFIG.instagramHandle}</span>
+              </a>
+            </div>
             <div className="mt-4 flex items-center gap-2 text-xs text-[#8C8C98]">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#B4B4C0]" />
               <span>{STORE_CONFIG.paymentNote}</span>
